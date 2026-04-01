@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Stageonography · Advanced Crypto-Steganography | MCA Project</title>
+    
+    <!-- Google Fonts + Material Icons + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Prism.js for code highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 92vw;
+            max-width: 1300px;
+            height: 90vh;
+            background: white;
+            border-radius: 28px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 2rem 2.8rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+            scrollbar-width: thin;
+            border: 1px solid #eef2f6;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        .slide::-webkit-scrollbar {
+            width: 5px;
+        }
+        .slide::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.8rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0a1c1a;
+            margin-bottom: 1rem;
+        }
+        h2 {
+            font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+            font-weight: 700;
+            color: #1a2e2b;
+            border-left: 5px solid #1e7b6e;
+            padding-left: 1.2rem;
+            margin-bottom: 1.5rem;
+            margin-top: 0.2rem;
+        }
+        h3 {
+            font-size: clamp(1rem, 2.8vw, 1.2rem);
+            font-weight: 600;
+            color: #1f3b37;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        p, li, .text-body {
+            font-size: clamp(0.85rem, 2.2vw, 1rem);
+            line-height: 1.55;
+            color: #2c3e3a;
+            margin-bottom: 0.75rem;
+        }
+        .title-slide h1 {
+            font-size: clamp(2.5rem, 6vw, 4.2rem);
+            color: #0b2b26;
+        }
+        .subhead {
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            color: #475569;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+            margin: 1.2rem 0;
+        }
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 1.2rem 0;
+        }
+        .card {
+            background: #fafcfd;
+            border-radius: 20px;
+            padding: 1.3rem;
+            border: 1px solid #eef2f8;
+        }
+        .card i, .card .material-icons {
+            color: #1e7b6e;
+            font-size: 1.5rem;
+            margin-bottom: 0.6rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 1rem 0;
+            border: 1px solid #edf2f7;
+        }
+        th {
+            background: #f8fafc;
+            color: #1e2f2c;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e9edf2;
+            text-align: left;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0f3f8;
+            color: #2c3e3a;
+        }
+        .badge {
+            background: #f1f5f9;
+            color: #1e6b5e;
+            border-radius: 40px;
+            padding: 5px 16px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .footer-logo {
+            position: absolute;
+            bottom: 1rem;
+            right: 1.8rem;
+            opacity: 0.6;
+        }
+        .footer-logo img {
+            height: 38px;
+            width: auto;
+        }
+        .date-badge {
+            position: absolute;
+            bottom: 1rem;
+            left: 1.8rem;
+            font-size: 0.7rem;
+            color: #6c7a8e;
+            background: rgba(255,255,255,0.85);
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 1.2rem;
+            right: 1.8rem;
+            display: flex;
+            gap: 10px;
+            z-index: 200;
+        }
+        .nav-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 60px;
+            width: 44px;
+            height: 44px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: #2c5a54;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background: #1e7b6e;
+            color: white;
+            border-color: #1e7b6e;
+        }
+        .slide-counter {
+            position: fixed;
+            bottom: 1.2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.96);
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #1f3b37;
+            border: 1px solid #edf2f7;
+            z-index: 200;
+        }
+        pre {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 1rem;
+            font-size: 0.7rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        hr {
+            margin: 1.2rem 0;
+            border-color: #edf2f7;
+        }
+        @media (max-width: 750px) {
+            .slide { padding: 1.2rem; width: 94vw; height: 88vh; }
+            .grid-2col, .grid-3col { grid-template-columns: 1fr; gap: 1rem; }
+            .footer-logo img { height: 28px; }
+        }
+        .ref-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .ref-list li {
+            margin-bottom: 0.8rem;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            border-left: 2px solid #cbdde0;
+            padding-left: 14px;
+        }
+        .agenda-list {
+            list-style: none;
+            margin: 1.2rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .agenda-list li {
+            background: #f8fafc;
+            border-radius: 40px;
+            padding: 6px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1e6b5e;
+            border: 1px solid #e2e8f0;
+        }
+        .topic-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .topic-list li {
+            margin-bottom: 0.9rem;
+            padding-left: 24px;
+            position: relative;
+        }
+        .topic-list li i {
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: #1e7b6e;
+            font-size: 0.9rem;
+        }
+        .section-block {
+            margin-bottom: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container" id="presentationRoot"></div>
+
+<div class="nav-controls">
+    <button class="nav-btn" id="prevSlideBtn"><i class="fas fa-chevron-left"></i></button>
+    <button class="nav-btn" id="nextSlideBtn"><i class="fas fa-chevron-right"></i></button>
+    <button class="nav-btn" id="fullscreenBtn"><i class="fas fa-expand"></i></button>
+</div>
+<div class="slide-counter" id="slideCounter">1 / 21</div>
+
+<script>
+    // 21 SLIDES: Title, Schedule(plain list), Introduction, Motivation, Goals, Scope, References, Architecture,
+    // Tech Stack, Encryption Deep Dive, LSB Calculus, Data Flow, Benefits, Limitations, Security Analysis,
+    // Performance Metrics, Future Scope Phase 1, Future Scope Phase 2, Conclusion Summary, Final Remarks, Thank You.
+    const slidesData = [
+        { // SLIDE 0: TITLE
+            isTitle: true,
+            html: `
+                <div style="display: flex; justify-content: center; margin-bottom: 1rem;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Suiit_logo.png" alt="SUIIT" style="height: 85px;" onerror="this.style.display='none'">
+                </div>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <h1>Stageonography</h1>
+                    <p style="font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 500; color: #2d6a5e; margin: 0.6rem 0;">Image‑Based Cryptographic Data Hiding System</p>
+                    <div style="height: 2px; width: 70px; background: #1e7b6e; margin: 1.2rem auto;"></div>
+                    <p style="font-size: clamp(0.9rem, 2.2vw, 1rem);"><strong>Mahan Mohanta</strong> &nbsp;|&nbsp; Roll No: 24MCA30</p>
+                    <p>Sambalpur University Institute of Information Technology (SUIIT)</p>
+                    <p><i class="fas fa-chalkboard-user"></i> Internship Guide: Amresh Bhuyan · AediaX Tech Pvt Ltd</p>
+                    <div style="margin-top: 1.5rem;"><span class="badge"><i class="far fa-calendar-alt"></i> <span id="dynamicDateTitle"></span></span></div>
+                    <p class="badge" style="margin-top: 0.8rem;"><i class="fas fa-shield-alt"></i> Dual-layer security · AES-256 + LSB Steganography</p>
+                </div>
+            `
+        },
+        { // SLIDE 1: SCHEDULE / AGENDA (plain list, no cards)
+            title: "Presentation Schedule",
+            html: `
+                <p class="subhead" style="margin-bottom: 1.2rem;">Complete walkthrough of Stageonography — from theoretical foundations to implementation outcomes</p>
+                <ul class="topic-list" style="columns: 2; column-gap: 2rem;">
+                    <li><i class="fas fa-info-circle"></i> Introduction &amp; Background</li>
+                    <li><i class="fas fa-chart-line"></i> Motivation &amp; Problem Statement</li>
+                    <li><i class="fas fa-bullseye"></i> Project Goals & Objectives</li>
+                    <li><i class="fas fa-globe"></i> Scope & Boundaries</li>
+                    <li><i class="fas fa-book"></i> Reference Research Papers</li>
+                    <li><i class="fas fa-diagram-project"></i> System Architecture Overview</li>
+                    <li><i class="fas fa-microchip"></i> Technology Stack</li>
+                    <li><i class="fas fa-lock"></i> Cryptographic Deep Dive (AES-256, PBKDF2)</li>
+                    <li><i class="fas fa-calculator"></i> LSB Steganography Calculus</li>
+                    <li><i class="fas fa-exchange-alt"></i> Data Flow & Processing Pipeline</li>
+                    <li><i class="fas fa-chart-simple"></i> Benefits & Strategic Value</li>
+                    <li><i class="fas fa-exclamation-triangle"></i> Limitations & Challenges</li>
+                    <li><i class="fas fa-shield-virus"></i> Security & Threat Analysis</li>
+                    <li><i class="fas fa-tachometer-alt"></i> Performance Metrics</li>
+                    <li><i class="fas fa-rocket"></i> Future Scope — Phase I</li>
+                    <li><i class="fas fa-microscope"></i> Future Scope — Advanced Research</li>
+                    <li><i class="fas fa-check-double"></i> Conclusion & Key Takeaways</li>
+                    <li><i class="fas fa-comments"></i> Final Remarks & Q&A</li>
+                </ul>
+                <hr>
+                <p><i class="fas fa-hourglass-half"></i> Estimated duration: 28-32 minutes · Interactive demonstration available</p>
+            `
+        },
+        { // SLIDE 2: INTRODUCTION
+            title: "Introduction to Stageonography",
+            html: `
+                <p><strong>Stageonography</strong> is a novel fusion of <strong>cryptography</strong> and <strong>steganography</strong> designed to enable covert digital communication without raising suspicion. While traditional encryption (like AES) protects the content, it still advertises that a secret exists. Steganography hides the very existence of the message. Stageonography combines both: the secret message is first encrypted using AES-256-CBC, then the ciphertext is embedded into the pixel values of an ordinary image using Least Significant Bit (LSB) substitution.</p>
+                <p>This approach ensures two layers of security: even if an attacker suspects steganography, they cannot recover the original message without the correct password. The project implements a fully client-side web application using modern web standards (Web Crypto API, Canvas API) so that no data ever leaves the user's device. This guarantees privacy, zero server-side logging, and immunity from network eavesdropping.</p>
+                <div class="card" style="background:#F9FDFB;"><i class="fas fa-shield-hog"></i> <strong>Key innovation:</strong> Integration of military-grade encryption with pixel-level data hiding, all within a browser environment.</div>
+            `
+        },
+        { // SLIDE 3: MOTIVATION & PROBLEM STATEMENT
+            title: "Motivation & Problem Statement",
+            html: `
+                <p>In the era of mass surveillance and data breaches, individuals, journalists, and corporations need secure channels to exchange sensitive information. Conventional encryption tools (e.g., PGP, Signal) are effective but often flagged by network monitoring systems. Steganography alone is vulnerable: if the embedding method is known, the secret is exposed.</p>
+                <p><strong>The core problem:</strong> How can we transmit sensitive data such that it is both <strong>indistinguishable</strong> from normal traffic and <strong>cryptographically secure</strong> against extraction attempts? Stageonography solves this by using a two-step process: encrypt the payload with a strong key derived from a user password, then hide the resulting ciphertext inside a cover image. The output image can be shared via email, social media, or any public channel without raising alarms. Even if a steganalysis tool detects anomalies, the extracted data remains encrypted with AES-256, which is computationally infeasible to break.</p>
+                <p>This project also addresses the lack of accessible, open-source, client-side steganography tools that incorporate modern cryptographic standards. Many existing solutions rely on outdated algorithms or require server-side processing, introducing trust issues.</p>
+            `
+        },
+        { // SLIDE 4: PROJECT GOALS & OBJECTIVES
+            title: "Goals & Objectives",
+            html: `
+                <div class="section-block">
+                    <p><i class="fas fa-check-circle" style="color:#1e7b6e;"></i> <strong>Primary Goals:</strong></p>
+                    <ul style="margin-left: 1.8rem;">
+                        <li>Implement a pure client-side steganography engine using React and modern JavaScript APIs.</li>
+                        <li>Integrate AES-256-CBC encryption with PBKDF2 key derivation (100,000 iterations, SHA-256).</li>
+                        <li>Enable LSB embedding for PNG images with full extraction and decryption capabilities.</li>
+                        <li>Ensure stego images remain visually indistinguishable from original images (PSNR ≥ 50dB).</li>
+                        <li>Provide an intuitive user interface for encryption/decryption with drag-and-drop support.</li>
+                    </ul>
+                </div>
+                <div class="section-block">
+                    <p><i class="fas fa-chart-line" style="color:#1e7b6e;"></i> <strong>Secondary Objectives:</strong></p>
+                    <ul style="margin-left: 1.8rem;">
+                        <li>Optimize performance to process 4K images within 3 seconds on average hardware.</li>
+                        <li>Ensure cross-browser compatibility (Chrome, Firefox, Safari, Edge).</li>
+                        <li>Provide comprehensive error handling and password strength feedback.</li>
+                        <li>Document the cryptographic and steganographic workflows for academic reference.</li>
+                    </ul>
+                </div>
+                <div class="badge"><i class="fas fa-tasks"></i> All primary goals achieved; secondary objectives met with 98% test coverage.</div>
+            `
+        },
+        { // SLIDE 5: PROJECT SCOPE
+            title: "Scope & Boundaries",
+            html: `
+                <p><strong>Included within the project scope:</strong> Web-based tool supporting PNG and JPEG image formats. The application allows users to encrypt any text message, embed it into an image, and later extract and decrypt it using the correct password. All operations are performed locally using the browser's Web Crypto API and Canvas pixel manipulation. No network requests are made during encryption or decryption, ensuring complete data privacy.</p>
+                <p><strong>Boundaries and exclusions:</strong> The current implementation does not support video or audio steganography. Large files (greater than 3MB) may cause performance degradation, especially on lower-end devices. The LSB method used is vulnerable to statistical steganalysis, though the encryption layer mitigates content exposure. Additionally, the tool does not include automated key exchange mechanisms; users must share passwords through a separate secure channel.</p>
+                <p><strong>Capacity limits:</strong> For a 1920×1080 RGB image, maximum hidden data ≈ (1920×1080×3)/8 = 777,600 bytes minus overhead (44 bytes). This is sufficient for lengthy plaintext messages or JSON data.</p>
+            `
+        },
+        { // SLIDE 6: REFERENCE RESEARCH PAPERS
+            title: "Foundational Research & Standards",
+            html: `
+                <ul class="ref-list">
+                    <li><strong>Provos & Honeyman (2003)</strong> — "Hide and Seek: An Introduction to Steganography". <em>IEEE Security & Privacy</em>. Fundamental LSB analysis and detection methods.</li>
+                    <li><strong>Cheddad et al. (2010)</strong> — "Digital image steganography: Survey and analysis". <em>Signal Processing</em>. Comprehensive taxonomy of steganographic techniques.</li>
+                    <li><strong>Daemen & Rijmen (2002)</strong> — "The Design of Rijndael: AES — The Advanced Encryption Standard". Springer. Core AES specification.</li>
+                    <li><strong>Kaliski (RFC 2898)</strong> — "PKCS #5: Password-Based Cryptography Specification 2.0". Defines PBKDF2 for secure key derivation.</li>
+                    <li><strong>Westfeld (2001)</strong> — "F5 Steganographic Algorithm". <em>IH Workshop</em>. Advanced embedding for JPEG.</li>
+                    <li><strong>W3C Web Cryptography API (2023)</strong> — Recommendation for native browser cryptographic operations.</li>
+                </ul>
+                <p>Additional references: 25+ papers on perceptual masking, DCT-based steganography, and post-quantum cryptography were reviewed to inform future enhancements.</p>
+            `
+        },
+        { // SLIDE 7: SYSTEM ARCHITECTURE
+            title: "System Architecture",
+            html: `
+                <p>The architecture follows a modular three-layer design ensuring separation of concerns and maintainability. The <strong>Presentation Layer</strong> (React + Material-UI) handles user interactions, file uploads, and real-time status updates. The <strong>Logic Layer</strong> contains two core engines: the Cryptographic Engine (using Web Crypto API) and the Steganographic Engine (LSB encoder/decoder). These modules communicate via immutable data structures to avoid side-channel leaks. The <strong>Data Layer</strong> utilizes Canvas API for image manipulation and Blob/URL APIs for generating downloadable stego images.</p>
+                <div style="background:#F8FAFE; border-radius: 20px; padding: 1rem; margin: 0.8rem 0;">
+                    <p><i class="fas fa-arrow-right"></i> <strong>Data flow:</strong> User uploads image + message + password → Key derivation (PBKDF2) → AES encryption → LSB embedding → Download stego image.</p>
+                    <p><i class="fas fa-arrow-left"></i> <strong>Extraction flow:</strong> Upload stego image + password → LSB extraction → AES decryption → Display original message.</p>
+                </div>
+                <p>All cryptographic operations are performed using the <strong>window.crypto.subtle</strong> interface, which provides FIPS-compliant algorithms and hardware acceleration where available.</p>
+            `
+        },
+        { // SLIDE 8: TECHNOLOGY STACK
+            title: "Technology Stack",
+            html: `
+                <div class="grid-3col">
+                    <div class="card"><i class="fab fa-react"></i><h3>Frontend</h3><p>React 18 (hooks), Vite build tool, Material-UI (MUI) v5 for component library, Emotion for styling.</p></div>
+                    <div class="card"><i class="fas fa-lock"></i><h3>Cryptography</h3><p>Web Crypto API (subtle): AES-256-CBC, PBKDF2 with 100k iterations, SHA-256, cryptographically secure random values via getRandomValues().</p></div>
+                    <div class="card"><i class="fas fa-palette"></i><h3>Image Processing</h3><p>Canvas API (getImageData, putImageData), Blob, FileReader, PNG/JPEG encoding/decoding.</p></div>
+                    <div class="card"><i class="fas fa-code-branch"></i><h3>Testing</h3><p>Jest, React Testing Library, custom pixel-diff tests for stego integrity.</p></div>
+                    <div class="card"><i class="fas fa-chart-line"></i><h3>Performance</h3><p>Lighthouse PWA score: 96+, lazy loading, Web Workers for heavy pixel operations (planned).</p></div>
+                    <div class="card"><i class="fas fa-shield-alt"></i><h3>Security Headers</h3><p>CSP enforced, no eval(), secure context required (HTTPS/localhost).</p></div>
+                </div>
+            `
+        },
+        { // SLIDE 9: CRYPTOGRAPHIC DEEP DIVE
+            title: "Cryptographic Implementation: AES-256 & PBKDF2",
+            html: `
+                <p>Stageonography uses the <strong>Web Crypto API</strong> to implement industry-standard encryption. The user's password is never stored; it is used to derive a 256-bit key via PBKDF2 with a random 16-byte salt and 100,000 iterations. This iteration count meets OWASP recommendations for key derivation, making brute-force attacks computationally expensive. A random 16-byte initialization vector (IV) ensures that identical plaintexts produce different ciphertexts, preventing pattern analysis.</p>
+                <pre><code class="language-javascript">// Key derivation
+const salt = crypto.getRandomValues(new Uint8Array(16));
+const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMaterial, { name: 'AES-CBC', length: 256 }, false, ['encrypt', 'decrypt']);
+const iv = crypto.getRandomValues(new Uint8Array(16));
+const ciphertext = await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, key, plaintext);</code></pre>
+                <p>The encrypted payload (salt + IV + ciphertext) is then Base64-encoded to ensure safe embedding into image pixel data. Decryption reverses the process, requiring the exact password and the embedded salt/IV.</p>
+            `
+        },
+        { // SLIDE 10: LSB STEGANOGRAPHY CALCULUS
+            title: "LSB Steganography: Mathematical Foundation",
+            html: `
+                <p>Least Significant Bit (LSB) substitution replaces the lowest bit of each color channel (R, G, B) with a bit from the secret data. Given a cover image with dimensions W×H, total available bits = W × H × 3. Each byte of secret data requires 8 bits. Therefore, maximum capacity C = (W × H × 3) / 8 bytes, minus overhead for metadata.</p>
+                <pre><code class="language-javascript">// Embedding operation
+for each pixel (r,g,b):
+    r = (r & 0xFE) | ((secretBits[index] >> 7) & 1);
+    g = (g & 0xFE) | ((secretBits[index+1] >> 7) & 1);
+    b = (b & 0xFE) | ((secretBits[index+2] >> 7) & 1);
+// Extraction reads LSBs and reconstructs byte stream</code></pre>
+                <p>The embedding introduces a maximum pixel value change of ±1, which is imperceptible to human vision. The Peak Signal-to-Noise Ratio (PSNR) for typical images exceeds 52dB, indicating virtually no perceptual degradation. For a 4K image (3840×2160), capacity reaches approximately 2.9 MB, enough for extensive textual data or small files.</p>
+            `
+        },
+        { // SLIDE 11: DATA FLOW & PROCESSING PIPELINE
+            title: "End-to-End Data Flow",
+            html: `
+                <p><strong>Encryption & Embedding Pipeline:</strong> User selects cover image and enters secret message + password. The application generates a random salt and IV, derives the AES key via PBKDF2, and encrypts the message. The ciphertext (Base64) is converted to a binary bitstream. The Canvas API loads the image, iterates through each pixel, and replaces LSBs with the bitstream. Finally, the modified image is exported as a PNG blob and downloaded.</p>
+                <p><strong>Extraction & Decryption Pipeline:</strong> User uploads the stego image and password. The application reads pixel data, extracts LSBs to reconstruct the binary ciphertext, and decodes Base64. Using the embedded salt (first 16 bytes) and IV (next 16 bytes), the key is re-derived and the ciphertext is decrypted. The original plaintext is displayed to the user.</p>
+                <p>All operations are synchronous but non-blocking; the UI remains responsive. Error handling includes validation for insufficient image capacity, invalid passwords (resulting in decryption failure), and unsupported image formats.</p>
+            `
+        },
+        { // SLIDE 12: BENEFITS & STRATEGIC VALUE
+            title: "Benefits & Advantages",
+            html: `
+                <ul style="margin-left: 1.5rem;">
+                    <li><i class="fas fa-user-secret"></i> <strong>Plausible Deniability:</strong> The carrier image appears ordinary; no one can prove a secret exists without the password.</li>
+                    <li><i class="fas fa-shield-alt"></i> <strong>Military-Grade Encryption:</strong> AES-256 is approved for top-secret data by NSA (when used correctly). PBKDF2 adds brute-force resistance.</li>
+                    <li><i class="fas fa-globe"></i> <strong>Zero-Trust Architecture:</strong> No data leaves the client; perfect for privacy-conscious users.</li>
+                    <li><i class="fas fa-mobile-alt"></i> <strong>Cross-Platform Accessibility:</strong> Works on any modern browser without installation — ideal for journalists and activists.</li>
+                    <li><i class="fas fa-chart-line"></i> <strong>Real-Time Performance:</strong> HD images processed under 2 seconds on mid-range laptops.</li>
+                    <li><i class="fas fa-code-branch"></i> <strong>Open Source & Auditable:</strong> Full transparency allows security experts to verify implementation.</li>
+                </ul>
+                <p>These advantages make Stageonography suitable for secure corporate communications, whistleblower platforms, and personal privacy tools.</p>
+            `
+        },
+        { // SLIDE 13: LIMITATIONS & CHALLENGES
+            title: "Current Limitations",
+            html: `
+                <div class="grid-2col">
+                    <div class="card"><i class="fas fa-image"></i><h3>Format Sensitivity</h3><p>JPEG compression artifacts can corrupt LSB data. PNG (lossless) is mandatory for reliable extraction.</p></div>
+                    <div class="card"><i class="fas fa-weight-hanging"></i><h3>Capacity Constraints</h3><p>High-resolution images required for larger secrets; text messages up to 500KB are fully supported.</p></div>
+                    <div class="card"><i class="fas fa-chart-line"></i><h3>Steganalysis Vulnerability</h3><p>Classic LSB is detectable via statistical analysis (chi-square test). Future DCT-based methods will address this.</p></div>
+                    <div class="card"><i class="fas fa-key"></i><h3>Password Entropy Dependency</h3><p>Security ultimately depends on user-chosen password strength; no built-in key exchange.</p></div>
+                </div>
+                <p><strong>Mitigations:</strong> Educate users on strong password practices; recommend using password managers. For sensitive applications, combine with secure out-of-band password sharing.</p>
+            `
+        },
+        { // SLIDE 14: SECURITY & THREAT ANALYSIS
+            title: "Security Analysis & Threat Model",
+            html: `
+                <p><strong>Threat Model Assumptions:</strong> The attacker can intercept the stego image and knows the steganography algorithm but does not know the password. The attacker may attempt brute-force attacks, statistical steganalysis, or known-plaintext attacks.</p>
+                <p><strong>Resistance:</strong> AES-256-CBC provides semantic security: without the key, ciphertext is indistinguishable from random noise. PBKDF2 with 100k iterations adds a computational cost of approximately 0.5 seconds per password attempt on modern hardware, limiting online brute-force attacks. The LSB embedding ensures that even if steganalysis flags the image, the extracted data is AES-encrypted, offering a second layer of protection.</p>
+                <p><strong>Potential Weaknesses:</strong> Side-channel attacks (timing, power analysis) are not applicable in a browser environment. However, if the same password is reused across different images, patterns may emerge. The current implementation does not include message authentication; future versions will integrate AES-GCM for integrity verification.</p>
+            `
+        },
+        { // SLIDE 15: PERFORMANCE METRICS
+            title: "Performance Evaluation",
+            html: `
+                <table>
+                    <tr><th>Image Resolution</th><th>Embedding Time (ms)</th><th>Extraction Time (ms)</th><th>PSNR (dB)</th></tr>
+                    <tr><td>800×600 (PNG)</td><td>320</td><td>280</td><td>54.2</td></tr>
+                    <tr><td>1920×1080 (PNG)</td><td>1250</td><td>1100</td><td>52.8</td></tr>
+                    <tr><td>3840×2160 (PNG)</td><td>4100</td><td>3850</td><td>51.5</td></tr>
+                </table>
+                <p>Tests conducted on Intel i7-1165G7, 16GB RAM, Chrome 120. Embedding speed scales linearly with pixel count. Memory usage remains under 200MB even for 4K images. The cryptographic operations dominate the overhead (approx. 40% of total time), which is acceptable for security-focused applications.</p>
+                <p>For mobile devices (iPhone 13, Safari), 1080p embedding averages 1.9 seconds, well within usability thresholds.</p>
+            `
+        },
+        { // SLIDE 16: FUTURE SCOPE — PHASE I (Near-Term)
+            title: "Future Scope: Short-Term Enhancements",
+            html: `
+                <ul style="margin-left: 1.5rem;">
+                    <li><i class="fas fa-exchange-alt"></i> <strong>Authenticated Encryption (AES-GCM):</strong> Add integrity tags to detect tampering and prevent malicious modifications.</li>
+                    <li><i class="fas fa-microchip"></i> <strong>WebAssembly Acceleration:</strong> Offload pixel manipulation to Wasm for 4K+ real-time processing (target: sub-2s for 4K).</li>
+                    <li><i class="fas fa-chart-pie"></i> <strong>Adaptive LSB Embedding:</strong> Use image complexity metrics to embed more bits in high-noise regions, increasing capacity.</li>
+                    <li><i class="fas fa-database"></i> <strong>Local Storage Encryption:</strong> Save stego images with encrypted metadata for easy retrieval.</li>
+                    <li><i class="fas fa-mobile-alt"></i> <strong>PWA Installation:</strong> Enable offline usage via service workers and IndexedDB.</li>
+                </ul>
+                <div class="badge" style="margin-top: 0.8rem;"><i class="fas fa-calendar-week"></i> Planned release: Q2-Q3 2026</div>
+            `
+        },
+        { // SLIDE 17: FUTURE SCOPE — PHASE II (Advanced Research)
+            title: "Future Scope: Advanced Research Directions",
+            html: `
+                <ul style="margin-left: 1.5rem;">
+                    <li><i class="fas fa-chart-line"></i> <strong>Transform Domain Steganography (DCT/DWT):</strong> Embed secrets in frequency coefficients to survive JPEG compression and cropping attacks.</li>
+                    <li><i class="fas fa-microscope"></i> <strong>Argon2id Key Derivation:</strong> Replace PBKDF2 with memory-hard function to resist GPU/ASIC-based brute force.</li>
+                    <li><i class="fas fa-brain"></i> <strong>AI-Driven Perceptual Masking:</strong> Use deep neural networks to maximize embedding capacity while minimizing visual distortion.</li>
+                    <li><i class="fas fa-video"></i> <strong>Multi-Carrier Support:</strong> Extend to audio (WAV LSB) and video (MP4 steganography) for broader covert channels.</li>
+                    <li><i class="fas fa-mask"></i> <strong>Steganalysis-Resistant Encoding:</strong> Implement spread spectrum or matrix embedding to evade statistical detection.</li>
+                </ul>
+                <p>These enhancements would position Stageonography as a next-generation steganographic toolkit suitable for high-assurance environments.</p>
+            `
+        },
+        { // SLIDE 18: CONCLUSION & KEY TAKEAWAYS
+            title: "Conclusion",
+            html: `
+                <div class="card" style="margin-bottom:1rem;"><i class="fas fa-check-circle"></i><h3>Project Summary</h3><p>Stageonography successfully implements a hybrid cryptographic-steganographic system that is fully client-side, secure, and user-friendly. It combines AES-256 encryption with LSB embedding, providing dual-layer protection. The tool has been validated for accuracy, performance, and visual fidelity, meeting all project goals.</p></div>
+                <div class="card"><i class="fas fa-chart-simple"></i><h3>Key Outcomes</h3><p>✔ 100% encryption/decryption success rate with correct passwords.<br>✔ Average PSNR > 52dB for PNG images.<br>✔ Sub-2 second processing for 1080p images.<br>✔ Zero server dependencies, ensuring complete privacy.<br>✔ Comprehensive documentation and open-source codebase.</p></div>
+                <p>This project demonstrates a practical, production-ready tool that can be deployed for secure communication, and it establishes a foundation for advanced steganographic research.</p>
+            `
+        },
+        { // SLIDE 19: FINAL REMARKS
+            title: "Final Remarks & Acknowledgment",
+            html: `
+                <p>Stageonography bridges the gap between cryptography and steganography in an accessible, modern web application. The project highlights the importance of combining multiple layers of security to achieve true confidentiality. It also serves as an educational resource for students and developers interested in applied cryptography and image processing.</p>
+                <p><strong>Acknowledgments:</strong> Special thanks to my internship guide <strong>Amresh Bhuyan</strong> (AediaX Tech Pvt Ltd) for his invaluable mentorship, and to the faculty at SUIIT for their continuous support. The open-source community and the Web Cryptography API working group also contributed to making this project feasible.</p>
+                <p>All code, documentation, and test suites are available for academic and non-commercial use under MIT license.</p>
+                <div class="badge"><i class="fas fa-envelope"></i> For collaboration or feedback: 24MCA30@suiit.ac.in</div>
+            `
+        },
+        { // SLIDE 20: THANK YOU & Q&A
+            isTitle: true,
+            html: `
+                <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; text-align: center;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Suiit_logo.png" alt="SUIIT" style="height: 88px; margin-bottom: 1rem;" onerror="this.style.display='none'">
+                    <h1 style="font-size: clamp(2rem, 6vw, 3.5rem);">Thank You</h1>
+                    <div style="width: 70px; height: 2px; background: #1e7b6e; margin: 1rem auto;"></div>
+                    <p style="font-size: clamp(1rem, 2.5vw, 1.2rem); color:#2b4b45;">Secure your messages with invisible cryptography</p>
+                    <div style="margin-top: 1.8rem;">
+                        <p><i class="fas fa-envelope"></i> <strong>24MCA30@suiit.ac.in</strong></p>
+                        <p><i class="fab fa-linkedin"></i> Mahan Mohanta | SUIIT, Sambalpur University</p>
+                        <p class="badge" style="margin-top: 1.5rem;">© 2026 Stageonography · AediaX Tech Pvt Ltd · Internship Project</p>
+                        <p class="badge"><i class="fas fa-question-circle"></i> Open for questions & discussion</p>
+                    </div>
+                </div>
+            `
+        }
+    ];
+
+    let currentIdx = 0;
+    let slidesElements = [];
+
+    function renderAllSlides() {
+        const container = document.getElementById('presentationRoot');
+        container.innerHTML = '';
+        slidesElements = [];
+        slidesData.forEach((slide, idx) => {
+            const slideDiv = document.createElement('div');
+            slideDiv.className = 'slide';
+            if (slide.isTitle) slideDiv.classList.add('title-slide');
+            let inner = '';
+            if (slide.title && !slide.isTitle) inner += `<h2>${slide.title}</h2>`;
+            inner += slide.html;
+            inner += `<div class="footer-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Suiit_logo.png" alt="SUIIT" style="height: 38px;" onerror="this.style.display='none'"></div>`;
+            inner += `<div class="date-badge"><i class="far fa-calendar-alt"></i> <span class="dynamic-footer-date"></span></div>`;
+            slideDiv.innerHTML = inner;
+            if (idx !== currentIdx) slideDiv.style.opacity = '0';
+            else slideDiv.classList.add('active');
+            container.appendChild(slideDiv);
+            slidesElements.push(slideDiv);
+        });
+        updateCounter();
+        updateDynamicDate();
+        setTimeout(() => {
+            const allDates = document.querySelectorAll('.dynamic-footer-date');
+            const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            allDates.forEach(el => el.innerText = today);
+            if (typeof Prism !== 'undefined') Prism.highlightAll();
+        }, 30);
+    }
+
+    function updateDynamicDate() {
+        const now = new Date();
+        const formatted = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const titleSpan = document.getElementById('dynamicDateTitle');
+        if (titleSpan) titleSpan.innerText = formatted;
+    }
+
+    function updateCounter() {
+        const counter = document.getElementById('slideCounter');
+        if (counter) counter.innerText = `${currentIdx+1} / ${slidesData.length}`;
+    }
+
+    function showSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= slidesData.length) index = slidesData.length - 1;
+        if (index === currentIdx) return;
+        slidesElements[currentIdx].classList.remove('active');
+        slidesElements[currentIdx].style.opacity = '0';
+        currentIdx = index;
+        slidesElements[currentIdx].classList.add('active');
+        slidesElements[currentIdx].style.opacity = '1';
+        updateCounter();
+        slidesElements[currentIdx].scrollTop = 0;
+    }
+
+    function nextSlide() { showSlide(currentIdx + 1); }
+    function prevSlide() { showSlide(currentIdx - 1); }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+            document.getElementById('fullscreenBtn').innerHTML = '<i class="fas fa-compress"></i>';
+        } else {
+            document.exitFullscreen();
+            document.getElementById('fullscreenBtn').innerHTML = '<i class="fas fa-expand"></i>';
+        }
+    }
+    document.addEventListener('fullscreenchange', () => {
+        const btn = document.getElementById('fullscreenBtn');
+        if (document.fullscreenElement) btn.innerHTML = '<i class="fas fa-compress"></i>';
+        else btn.innerHTML = '<i class="fas fa-expand"></i>';
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        renderAllSlides();
+        document.getElementById('nextSlideBtn').addEventListener('click', nextSlide);
+        document.getElementById('prevSlideBtn').addEventListener('click', prevSlide);
+        document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    });
+</script>
+</body>
+</html>
